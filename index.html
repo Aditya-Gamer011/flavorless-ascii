@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>ASCII Notes</title>
+</head>
+
+<body>
+
+<center>
+<h1>ASCII Notes Manager</h1>
+
+<svg width="260" height="40">
+<rect x="0" y="0" width="260" height="40"></rect>
+<text x="10" y="25">Pure HTML • No CSS</text>
+</svg>
+
+<hr>
+
+<details open>
+<summary>About</summary>
+This website stores notes in your browser.
+Everything is saved automatically.
+</details>
+
+<br>
+
+<form onsubmit="addNote();return false;">
+<input id="note" size="40" placeholder="Write a note">
+<select id="priority">
+<option>Low</option>
+<option>Medium</option>
+<option>High</option>
+</select>
+
+<input type="date" id="date">
+
+<input type="submit" value="Add">
+</form>
+
+<br>
+
+<input
+placeholder="Search..."
+id="search"
+oninput="render()">
+
+<button onclick="clearAll()">Delete Everything</button>
+
+<hr>
+
+<table border="1" width="90%">
+<thead>
+<tr>
+<th>#</th>
+<th>Priority</th>
+<th>Date</th>
+<th>Note</th>
+<th>Done</th>
+<th>Delete</th>
+</tr>
+</thead>
+
+<tbody id="list"></tbody>
+
+</table>
+
+<hr>
+
+<h3>Statistics</h3>
+
+<meter id="meter" min="0" max="1" value="0"></meter>
+
+<p id="stats"></p>
+
+<hr>
+
+<progress id="storage" value="0" max="5000"></progress>
+<p>Approximate storage usage</p>
+
+<hr>
+
+<tt id="clock"></tt>
+
+<br><br>
+
+<img
+src="https://external-content.duckduckgo.com/iu/?u=http%3A%2F%2Flogos-download.com%2Fwp-content%2Fuploads%2F2017%2F07%2FHTML5_logo.png&f=1&nofb=1&ipt=3f9149bdcfa590b5575400ba22b070ce4ee665247748e645868a714b33897607"
+width="60">
+
+</center>
+
+<script>
+
+let notes=[];
+
+function load(){
+    let saved=localStorage.getItem("notes");
+    if(saved)
+        notes=JSON.parse(saved);
+
+    render();
+}
+
+function save(){
+    localStorage.setItem("notes",JSON.stringify(notes));
+}
+
+function addNote(){
+
+    let text=document.getElementById("note").value.trim();
+
+    if(text=="")
+        return;
+
+    notes.push({
+        text:text,
+        priority:document.getElementById("priority").value,
+        date:document.getElementById("date").value,
+        done:false
+    });
+
+    document.getElementById("note").value="";
+    save();
+    render();
+}
+
+function toggle(i){
+    notes[i].done=!notes[i].done;
+    save();
+    render();
+}
+
+function del(i){
+    notes.splice(i,1);
+    save();
+    render();
+}
+
+function clearAll(){
+
+    if(confirm("Delete all notes?")){
+        notes=[];
+        save();
+        render();
+    }
+
+}
+
+function render(){
+
+    let body=document.getElementById("list");
+    body.innerHTML="";
+
+    let search=document.getElementById("search").value.toLowerCase();
+
+    let completed=0;
+
+    notes.forEach(function(n,i){
+
+        if(!n.text.toLowerCase().includes(search))
+            return;
+
+        if(n.done)
+            completed++;
+
+        body.innerHTML+=
+        "<tr>"+
+        "<td>"+(i+1)+"</td>"+
+        "<td>"+n.priority+"</td>"+
+        "<td>"+n.date+"</td>"+
+        "<td>"+n.text+"</td>"+
+        "<td><input type='checkbox' "+(n.done?"checked":"")+" onclick='toggle("+i+")'></td>"+
+        "<td><button onclick='del("+i+")'>X</button></td>"+
+        "</tr>";
+
+    });
+
+    let total=notes.length;
+
+    document.getElementById("stats").innerHTML=
+    completed+" completed out of "+total;
+
+    let ratio=total?completed/total:0;
+
+    document.getElementById("meter").value=ratio;
+
+    document.getElementById("storage").value=
+    JSON.stringify(notes).length;
+
+}
+
+function clock(){
+
+    document.getElementById("clock").textContent=
+    new Date().toLocaleString();
+
+}
+
+setInterval(clock,1000);
+
+clock();
+
+load();
+
+</script>
+
+</body>
+</html>
